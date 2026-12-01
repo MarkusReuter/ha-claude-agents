@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.2.8
+🟡 **Sicherheits-Check: bitte lesen** – 42 Aenderung(en) beruehren das Sicherheitskonzept (unten), keine entfernt einen Baustein; 58 Fehlerbehebung(en) daran
+
+- Claude Code 2.1.309 -> 2.1.331 (automatisches Update, Stable-Kanal). Rechte, Managed Settings und
+  Rollenanweisung der Add-ons unveraendert. Auszug aus dem Changelog von Claude Code (englisch):
+
+**Beruehrt das Sicherheitskonzept – bitte lesen**
+- [Projekt-Settings] Improved start-up time: a session started soon after another no longer waits for the model list, and one outside a git repository without `.claude/settings.local.json` no longer waits on git
+- [Deny-Regeln] Changed `deniedMcpServers` name entries to hide only the named claude.ai connector, not others at its URL; to block them all, deny its exact URL
+- [Updater/Konfig] Added a "Marketplace auto-update" row to `/status` that names managed marketplaces that get no automatic updates, and why
+- [Managed Settings] Improved the automatic clean-up of old sessions on computers with managed settings
+- [Auto Mode (nicht gesperrt)] Changed auto mode to run `git status` less often so most requests wait less in large repositories; a git command that discards changes may be blocked until the working tree is checked
+- [Managed Settings] Changed Code Mode to also start when telemetry, nonessential traffic or feature flags are turned off; an administrator can keep it off in managed settings
+- [MCP-Konfiguration] Changed `deniedMcpServers` entries of the form `claude.ai <name>` to apply to that connector in cloud and self-hosted runner sessions too
+- [MCP-Konfiguration] Changed `claude mcp add --scope project` to stop, instead of overwriting the file, when `.mcp.json` lists its servers at the top level with no `mcpServers` key
+- [Deny-Regeln] Changed `permissions.blockReadsOutsideWorkingDirectories` to refuse more Bash commands that name a path under a Read or Edit deny rule, where it used to ask
+- [Auto Mode (nicht gesperrt)] Changed auto mode's notice about falling back to billed classifier requests to say that an upcoming release removes the fallback; each action it would have checked will be asked about or denied
+- [Auto Mode (nicht gesperrt)] Changed auto mode to ignore more allow rules that run any package, like `Bash(pnpm dlx *)`, and path or version forms of ones it already ignored (`/usr/bin/npm run:*`); the safety check decides those
+- [Gesperrte Werkzeuge] Changed Bash commands whose variables expand to very long text to be denied, with a message that says to use shorter values or a file
+- [Auto Mode (nicht gesperrt)] Changed the PowerShell tool to ask before one more command, even under a rule naming it; if nothing answers, it's refused unless a whole-tool rule, auto mode or bypass permissions mode allows it
+- [MCP-Konfiguration] Added a message explaining why MCP servers stop loading when an administrator adds `managed-mcp.json` during a session
+- [Projekt-Settings] Improved the folder trust prompt, at launch and in `/cd`, to name the project settings files Claude Code will load; at launch it also marks files that run commands
+- [MCP-Konfiguration] Improved the error for a settings or `.mcp.json` file with broken JSON: it now gives the line and column
+- [Auto Mode (nicht gesperrt)] Improved on/off settings to read `on` / `off` in `/config`, `/memory` and auto mode setup
+- [MCP-Konfiguration] Changed a `managed-mcp.json` added mid-session so it may apply at the next check; restart open sessions for it to apply in full
+- [Auto Mode (nicht gesperrt)] Changed auto mode to stop some shell commands that ran before
+- [Freigabe-Modus] Changed sessions that start in auto by default to take a server-managed `defaultMode` once settings load, or Manual if settings fail with no stored copy and policy fails or requires it
+- … und 22 weitere
+
+**Neue Modelle**
+- Added Claude Fable 5.2 (`claude-fable-5-2`), now the default Fable model — 1M context, $8/$40 per Mtok with $0.20/Mtok cache reads
+
+**Neu bei Remote Control (Bedienung aus der App)**
+- Added `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION` to ask for uncompressed model responses behind a proxy that cuts compressed ones off; not advised yet for self-hosted runners or Remote Control
+- Improved how fast a Claude Desktop Code session with Remote Control on is ready for the next message after an answer
+- Improved cross-session messaging: Claude now explains that Remote Control is off when a cloud session or another computer is not listed
+- Improved how secrets are masked in push notifications from Remote Control and cloud sessions
+- Improved Remote Control: replies from `claude remote-control`, Claude Desktop and VS Code sessions now stream to your phone or browser as they are written
+- Improved wording across the terminal: `/plugin`, `/mcp`, sign-in, setup, settings, the agent view, `/teleport`, Remote Control, update messages, spinner tips, `/powerup` and `claude --help`
+- Changed how permission answers over Remote Control and on self-hosted runners save "always allow" choices
+- Improved `claude remote-control`: it now exits with status 4 when it stops by itself (single-session runs still exit 0) and 69 when it can't register, so a service manager can start it again
+- … und 7 weitere
+
+**Fehlerbehebungen am Sicherheitskonzept**
+- [Auto Mode (nicht gesperrt)] Fixed auto mode sometimes refusing Claude's call to stop a /loop, which left the next wake-up to fire
+- [Deny-Regeln] Fixed a long pause in Code Mode after code that read hundreds of files in projects with path-scoped rules or Read deny rules
+- [Managed Settings] Fixed Claude sometimes replying to its commit attribution reminder and ending the turn early after the model changed mid-turn; it can still happen where managed settings set the PR attribution line
+- [Managed Settings] Fixed an empty, frozen screen after approving managed settings while the --resume picker, the trust dialog or another set-up screen was waiting
+- [Auto Mode (nicht gesperrt)] Fixed auto mode asking for manual approval to `rm` a symlink that points outside the working directory or at itself
+- [Projekt-Settings] Fixed sessions started from a pre-warmed process ignoring the `autoCompactWindow` setting in the project's `.claude/settings.json`
+- [Auto Mode (nicht gesperrt)] Fixed `/auto-mode-setup` ignoring recent auto mode denials when it scans a project for rules to suggest; it may now offer allow rules from them, and you review each before it's saved
+- [Projekt-Settings] Fixed a false "Couldn't save this change" warning after adding a permission rule or directory in a subfolder or worktree whose own `.claude/settings.local.json` is unreadable or malformed
+- … und 50 weitere
+
+Der Sicherheits-Check gleicht die Release Notes per Stichwort mit den Bausteinen des Konzepts ab
+(Managed Settings, Deny-Regeln, Freigabe-Modus, Hooks, MCP, Projekt-Settings, Remote Control,
+Updater, Werkzeuge) – er liest keinen Code. [Vollstaendiger Changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
+
 ## 0.2.7
 🟡 **Sicherheits-Check: bitte lesen** – 6 Aenderung(en) beruehren das Sicherheitskonzept (unten), keine entfernt einen Baustein; 13 Fehlerbehebung(en) daran
 
