@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.2.9
+🔴 **Sicherheits-Check: nicht freigegeben** – 1 Aenderung(en) koennten einen Baustein des Sicherheitskonzepts entfernen; 17 Fehlerbehebung(en) daran
+
+- Claude Code 2.1.331 -> 2.1.352 (automatisches Update, Stable-Kanal). Rechte, Managed Settings und
+  Rollenanweisung der Add-ons unveraendert. Auszug aus dem Changelog von Claude Code (englisch):
+
+**Entfernt womoeglich einen Baustein des Sicherheitskonzepts**
+- [Deny-Regeln] Removed auto mode's one-time question before its first read outside the working directories; `permissions.blockReadsOutsideWorkingDirectories` still blocks such reads
+
+**Beruehrt das Sicherheitskonzept – bitte lesen**
+- [Deny-Regeln] Added support in settings files for deny and ask rules on one parameter of an MCP tool, such as `mcp__github__create_pull_request(repo:acme*)`
+- [Updater/Konfig] Added a warning at startup when `CLAUDE_CONFIG_DIR` starts with `~`: it isn't expanded, so each project gets its own config folder
+- [MCP-Konfiguration] Improved `/mcp` to list a project's `.mcp.json` servers that are pending approval or were rejected, with what to do about each
+- [Auto Mode (nicht gesperrt)] Changed auto mode to block a recursive delete that its safety check flags even if an ask rule covers it, where you can allow a blocked command; the rule's prompt opens once you allow a retry
+- [Auto Mode (nicht gesperrt)] Improved auto mode, when connected to Anthropic directly, to also ask you about a command it blocked in a subagent, once the subagent has finished
+- [Auto Mode (nicht gesperrt)] Changed Claude's `git status`, `diff` and `log` to ask first, except in auto mode, where you trust only a folder inside the repository; trust its top folder, or use `--add-dir ~` if it's your home
+- [Auto Mode (nicht gesperrt)] Improved the prompt after auto mode blocks a command: commands with pipes or `&&` can now be allowed for the session, not just once
+- [Auto Mode (nicht gesperrt)] Added a prompt to allow an action that auto mode blocked, shown when Claude stops without it. For a command in the terminal, press `ctrl+x y` to always allow it or `ctrl+x o` to allow it once
+- [Managed Settings] Added company sign-in through device management: set `inferenceIdpOidc` and `ANTHROPIC_BASE_URL` in managed settings, and people sign in through your identity provider with no `apiKeyHelper` script
+- [Updater/Konfig] Changed (breaking) `CLAUDE_CONFIG_DIR`: when it's set, `~/.claude` instructions stop loading. To keep them, add `@~/.claude/CLAUDE.md` to its `CLAUDE.md` and link its `rules` to `~/.claude/rules`
+- [Auto Mode (nicht gesperrt)] Changed auto mode to check Claude's edits to scripts that your `PreToolUse` and `PermissionRequest` hooks run
+- [Managed Settings] Added `permissions.webFetchAllowRulesSkipAsk` to managed settings: Claude then fetches the sites that you allow without asking, even if a rule makes it ask about all others
+- [Managed Settings] Improved managed settings: turning auto mode off for your organization now also applies to running sessions, soon after they next enter auto mode
+- [Auto Mode (nicht gesperrt)] Changed auto mode to tell Claude to stop only the programs it started, unless you ask it to stop another
+- [Managed Settings] Added `lockedEffortLevel` to managed settings, so admins can lock the effort level for their organization
+- [Auto Mode (nicht gesperrt)] Changed auto mode to block browser and simulator actions from MCP servers, such as Playwright clicks, when its safety check flags them, even if a rule allows them
+- [Auto Mode (nicht gesperrt)] Improved switching to auto mode during a reply when connected to Anthropic directly: fewer of its remaining edits and commands ask for approval
+- [Managed Settings] Changed the question about your organization's managed settings at startup to open on "No, exit Claude Code"
+- [Auto Mode (nicht gesperrt)] Changed `claude -p` and SDK runs to end with `is_error: true` and exit 1 when auto mode could not check an action; set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` to opt out
+- [MCP-Konfiguration] Changed `allowedMcpServers` to no longer block Claude Code's own Artifacts server; `deniedMcpServers` and your organization's Artifacts setting still do
+- … und 4 weitere
+
+**Neu bei Remote Control (Bedienung aus der App)**
+- Changed subscriptions to events from MCP servers to no longer end after 30 minutes in Remote Control, VS Code and Claude Desktop sessions
+- Changed the folder trust question in `claude remote-control` and `claude ultrareview` to a menu that starts on No
+- Improved Remote Control and cloud sessions on desktop and web: they now show how far the branch is behind its base, and when its pull request has new commits to pull
+- Changed diff views in sandboxed, cloud and Remote Control sessions to show no content for files that the repository's own git filters change, such as notebooks under `nbstripout`
+- Changed `/remote-control <message>` to turn Remote Control on and send the message to Claude; to name the session, use `/rename`. `/remote-control off` now turns it off
+- Changed `claude remote-control --only-plugins claude-science`: root can use it with `--dangerously-skip-sandbox`, it asks about GPUs where there's a job scheduler, and most updates don't make it ask
+- [Remote Control] Added the Fast mode switch to the model menu at claude.ai/code, shown in sessions where fast mode is available (requires Claude Code v2.1.340 or later)
+- [Remote Control] Added "Compare against" to a session's Changes pane at claude.ai/code, to compare its pushed commits with another GitHub branch
+- … und 10 weitere
+
+**Fehlerbehebungen am Sicherheitskonzept**
+- [Managed Settings] Fixed built-in tool calls being refused when a `PreToolUse` hook in managed settings returned `updatedInput` with a field the tool doesn't have
+- [Managed Settings] Fixed server-managed `autoCompactWindow` being ignored in sessions that start without cached managed settings; running sessions now also follow changes to a managed window
+- [Auto Mode (nicht gesperrt)] Fixed Claude not seeing why a command was flagged after you answer No to a dangerous `rm`, or to auto mode's prompt after repeated blocks, on Opus 5.5 and later models
+- [Deny-Regeln] Fixed Bash commands over 10,000 characters being blocked or asked about because a quoted heredoc, such as a commit message, mentions a command in your `deny` or `ask` rules (regression in 2.1.347)
+- [Deny-Regeln] Fixed auto mode and plan mode asking about ordinary shell commands when `permissions.blockReadsOutsideWorkingDirectories` is on. Auto mode's classifier now decides; `Read` still refuses outside files
+- [Projekt-Settings] Fixed skills and agents not loading from trusted folders listed in `permissions.additionalDirectories` in `.claude/settings.local.json`
+- [Auto Mode (nicht gesperrt)] Fixed auto mode refusing Claude's first edit to common project files, such as `package.json`, just because your `PreToolUse` or `PermissionRequest` hooks mention them (regression in 2.1.346)
+- [Auto Mode (nicht gesperrt)] Fixed auto mode refusing some Bash commands that delete nothing as dangerous removals
+- … und 9 weitere
+
+Der Sicherheits-Check gleicht die Release Notes per Stichwort mit den Bausteinen des Konzepts ab
+(Managed Settings, Deny-Regeln, Freigabe-Modus, Hooks, MCP, Projekt-Settings, Remote Control,
+Updater, Werkzeuge) – er liest keinen Code. [Vollstaendiger Changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
+
 ## 0.2.8
 🟡 **Sicherheits-Check: bitte lesen** – 42 Aenderung(en) beruehren das Sicherheitskonzept (unten), keine entfernt einen Baustein; 58 Fehlerbehebung(en) daran
 
